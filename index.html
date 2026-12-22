@@ -61,7 +61,39 @@ $('saveBiz').onclick=async()=>{const name=$('bizName').value.trim();if(!name){ms
 async function loadRows(table){const {data,error}=await sb.from(table).select('*').eq('organization_id',org.id).order('created_at',{ascending:false});if(error)throw error;return data||[]}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderList(id,rows,fields){$(id).innerHTML=rows.length?rows.map(r=>`<div class="item"><strong>${escapeHtml(r[fields[0]])}</strong><div class="muted">${fields.slice(1).map(f=>escapeHtml(r[f])).filter(Boolean).join(' • ')}</div><span class="pill">${escapeHtml(r.status||'new')}</span></div>`).join(''):'<p class="muted">No records yet.</p>'}
-async function refreshAll(){try{const [enq,book,quotes]=await Promise.all([loadRows('enquiries'),loadRows('bookings'),loadRows('quotations')]);$('businessTitle').textContent=org.business_name;$('businessSubtitle').textContent=[org.business_type,org.city].filter(Boolean).join(' • ');$('enquiryCount').textContent=enq.length;$('bookingCount').textContent=book.length;$('quoteCount').textContent=quotes.length;renderList('enquiryList',enq,['customer_name','phone','travel_date','enquiry_message']);renderList('bookingList',book,['customer_name','phone','check_in','check_out','total_amount']);renderList('quotationList',quotes,['customer_name','destination','number_of_guests','number_of_days','estimated_amount']);$('profileDetails').innerHTML=`<p><b>${escapeHtml(org.business_name)}</b></p><p>${escapeHtml(org.business_type)} • ${escapeHtml(org.city)}</p><p>${escapeHtml(org.phone)} • ${escapeHtml(org.email)}</p><p>${escapeHtml(org.address)}</p><p>${escapeHtml(org.description)}</p>`}catch(e){msg('authMsg','Could not load dashboard data: '+e.message,true);show('auth')}}
+async function refreshAll(){try{const [enq,book,quotes]=await Promise.all([loadRows('enquiries'),loadRows('bookings'),loadRows('quotations')]);$('businessTitle').textContent=org.business_name;$('businessSubtitle').textContent=[org.business_type,org.city].filter(Boolean).join(' • ');$('enquiryCount').textContent=enq.length;$('bookingCount').textContent=book.length;$('quoteCount').textContent=quotes.length;renderList('enquiryList',enq,['customer_name','phone','travel_date','enquiry_message']);renderList('bookingList',book,['customer_name','phone','check_in','check_out','total_amount']);renderList('quotationList',quotes,['customer_name','destination','number_of_guests','number_of_days','estimated_amount']);$('profileDetails').innerHTML=`<p><b>${escapeHtml(org.business_name)}</b></p><p>${escapeHtml(org.business_type)} • ${escapeHtml(org.city)}</p><p>${escapeHtml(org.phone)} • ${escapeHtml(org.email)}</p><p>${escapeHtml(org.address)}</p><p>${escapeHtml(org.description)}</p>`}catch(e){msg('authMsg','Could not load dashboard data: '+e.message,true);show('auth')}}$('saveProfile').onclick=async()=>{
+  const updates={
+    business_name:$('editBizName').value.trim(),
+    business_type:$('editBizType').value.trim(),
+    city:$('editBizCity').value.trim(),
+    phone:$('editBizPhone').value.trim(),
+    email:$('editBizEmail').value.trim(),
+    address:$('editBizAddress').value.trim(),
+    description:$('editBizDescription').value.trim()
+  };
+
+  if(!updates.business_name){
+    msg('profileMsg','Business name is required.',true);
+    return;
+  }
+
+  const {data,error}=await sb
+    .from('organizations')
+    .update(updates)
+    .eq('id',org.id)
+    .eq('owner_id',user.id)
+    .select()
+    .single();
+
+  if(error){
+    msg('profileMsg','Update failed: '+error.message,true);
+    return;
+  }
+
+  org=data;
+  await refreshAll();
+  msg('profileMsg','Business profile updated successfully.');
+};
 $('addEnquiry').onclick=async()=>{const row={organization_id:org.id,customer_name:$('enqName').value.trim(),phone:$('enqPhone').value.trim(),email:$('enqEmail').value.trim(),travel_date:$('enqDate').value||null,enquiry_message:$('enqMessage').value.trim(),status:'new'};if(!row.customer_name){msg('enqMsg','Enter the customer name.',true);return}const {error}=await sb.from('enquiries').insert(row);if(error){msg('enqMsg',error.message,true);return}['enqName','enqPhone','enqEmail','enqDate','enqMessage'].forEach(x=>$(x).value='');msg('enqMsg','Enquiry saved.');await refreshAll()};
 $('addBooking').onclick=async()=>{const row={organization_id:org.id,customer_name:$('bookName').value.trim(),phone:$('bookPhone').value.trim(),check_in:$('checkIn').value||null,check_out:$('checkOut').value||null,guests:Number($('bookGuests').value)||1,total_amount:Number($('bookAmount').value)||0,status:'pending'};if(!row.customer_name){msg('bookMsg','Enter the customer name.',true);return}const {error}=await sb.from('bookings').insert(row);if(error){msg('bookMsg',error.message,true);return}msg('bookMsg','Booking saved.');await refreshAll()};
 $('addQuote').onclick=async()=>{const row={organization_id:org.id,customer_name:$('quoteName').value.trim(),destination:$('destination').value.trim(),number_of_guests:Number($('quoteGuests').value)||1,number_of_days:Number($('quoteDays').value)||1,estimated_amount:Number($('quoteAmount').value)||0,notes:$('quoteNotes').value.trim(),status:'draft'};if(!row.customer_name){msg('quoteMsg','Enter the customer name.',true);return}const {error}=await sb.from('quotations').insert(row);if(error){msg('quoteMsg',error.message,true);return}msg('quoteMsg','Quotation saved.');await refreshAll()};
