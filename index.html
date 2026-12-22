@@ -67,4 +67,87 @@ $('addBooking').onclick=async()=>{const row={organization_id:org.id,customer_nam
 $('addQuote').onclick=async()=>{const row={organization_id:org.id,customer_name:$('quoteName').value.trim(),destination:$('destination').value.trim(),number_of_guests:Number($('quoteGuests').value)||1,number_of_days:Number($('quoteDays').value)||1,estimated_amount:Number($('quoteAmount').value)||0,notes:$('quoteNotes').value.trim(),status:'draft'};if(!row.customer_name){msg('quoteMsg','Enter the customer name.',true);return}const {error}=await sb.from('quotations').insert(row);if(error){msg('quoteMsg',error.message,true);return}msg('quoteMsg','Quotation saved.');await refreshAll()};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['overview','enquiries','bookings','quotations','profile'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab))});
 $('logoutBtn').onclick=async()=>{await sb.auth.signOut();user=null;org=null;show('auth')};start();
+</script><style>
+#hai-chat-button {
+  position: fixed; right: 18px; bottom: 18px;
+  background: #155eef; color: white; border: 0;
+  border-radius: 30px; padding: 14px 20px;
+  font-size: 15px; z-index: 9999;
+}
+#hai-chat-box {
+  display: none; position: fixed; right: 12px; bottom: 75px;
+  width: min(340px, calc(100vw - 24px)); height: 420px;
+  background: white; border: 1px solid #ddd; border-radius: 14px;
+  z-index: 9999; box-shadow: 0 4px 20px #0003;
+  overflow: hidden; color: #222;
+}
+#hai-chat-messages {
+  height: 320px; overflow-y: auto; padding: 12px;
+  font-size: 14px; white-space: pre-wrap;
+}
+#hai-chat-form { display: flex; padding: 8px; gap: 6px; }
+#hai-chat-input { flex: 1; min-width: 0; padding: 10px; }
+#hai-chat-form button { padding: 10px; background: #155eef; color: white; border: 0; border-radius: 6px; }
+</style>
+
+<button id="hai-chat-button">💬 AI Assistant</button>
+
+<div id="hai-chat-box">
+  <div style="background:#155eef;color:white;padding:14px;font-weight:bold">
+    Himalayan AI Assistant
+    <button id="hai-chat-close" style="float:right">✕</button>
+  </div>
+  <div id="hai-chat-messages">Hello! I'm Himalayan AI. How can I help your business today?</div>
+  <form id="hai-chat-form">
+    <input id="hai-chat-input" placeholder="Ask something..." required>
+    <button type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+(function () {
+  const box = document.getElementById("hai-chat-box");
+  const messages = document.getElementById("hai-chat-messages");
+  const input = document.getElementById("hai-chat-input");
+
+  document.getElementById("hai-chat-button").onclick = () => {
+    box.style.display = "block";
+  };
+
+  document.getElementById("hai-chat-close").onclick = () => {
+    box.style.display = "none";
+  };
+
+  document.getElementById("hai-chat-form").onsubmit = async (event) => {
+    event.preventDefault();
+    const message = input.value.trim();
+    if (!message) return;
+
+    messages.textContent += "\n\nYou: " + message;
+    input.value = "";
+    messages.textContent += "\n\nHimalayan AI: Thinking...";
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      });
+
+      const data = await response.json();
+      messages.textContent = messages.textContent.replace(
+        "Himalayan AI: Thinking...",
+        "Himalayan AI: " + (data.reply || data.error || "No response received.")
+      );
+    } catch (error) {
+      messages.textContent = messages.textContent.replace(
+        "Himalayan AI: Thinking...",
+        "Himalayan AI: Connection error. Please try again."
+      );
+    }
+
+    messages.scrollTop = messages.scrollHeight;
+  };
+})();
 </script></body></html>
