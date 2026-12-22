@@ -40,12 +40,10 @@ export default {
         const data = await response.json();
 
         if (!response.ok) {
-          return Response.json({
-  error: "Google AI error",
-  google_status: response.status,
-  details: data.error?.message || data.error?.status || "No details available"
+         return Response.json({
+  error: "Google AI error (" + response.status + "): " +
+    (data.error?.message || data.error?.status || "No details available")
 }, { status: 502 });
-
         const reply = data.candidates?.[0]?.content?.parts
           ?.map(part => part.text || "")
           .join("") || "Sorry, I couldn't generate a response.";
