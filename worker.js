@@ -44,7 +44,9 @@ export default {
   error: "Google AI error (" + response.status + "): " +
     (data.error?.message || data.error?.status || "No details available")
 }, { status: 502 });
-        const reply = data.candidates?.[0]?.content?.parts
+}
+
+const reply = data.candidates?.[0]?.content?.parts
           ?.map(part => part.text || "")
           .join("") || "Sorry, I couldn't generate a response.";
 
