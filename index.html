@@ -129,23 +129,34 @@ $('logoutBtn').onclick=async()=>{await sb.auth.signOut();user=null;org=null;show
     messages.scrollTop = messages.scrollHeight;
 
     try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message })
-      });
+  const response = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message })
+  });
 
-      const data = await response.json();
-      messages.textContent = messages.textContent.replace(
-        "Himalayan AI: Thinking...",
-        "Himalayan AI: " + (data.reply || data.error || "No response received.")
-      );
-    } catch (error) {
-      messages.textContent = messages.textContent.replace(
-        "Himalayan AI: Thinking...",
-        "Himalayan AI: Connection error. Please try again."
-      );
-    }
+  const raw = await response.text();
+  let data;
+
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = { error: raw || "Server returned an invalid response." };
+  }
+
+  const result = data.reply || data.error || "No response received.";
+
+  messages.textContent = messages.textContent.replace(
+    "Himalayan AI: Thinking...",
+    "Himalayan AI: " + result
+  );
+
+} catch (error) {
+  messages.textContent = messages.textContent.replace(
+    "Himalayan AI: Thinking...",
+    "Himalayan AI: " + error.message
+  );
+}
 
     messages.scrollTop = messages.scrollHeight;
   };
