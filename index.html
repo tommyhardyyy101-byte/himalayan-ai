@@ -41,7 +41,44 @@
 <section id="tab-enquiries" class="card hidden"><h2>Enquiries</h2><div class="grid"><div><label>Customer name</label><input id="enqName"></div><div><label>Phone</label><input id="enqPhone" type="tel"></div><div><label>Email</label><input id="enqEmail" type="email"></div><div><label>Travel date</label><input id="enqDate" type="date"></div></div><label>Enquiry message</label><textarea id="enqMessage" placeholder="What does the customer need?"></textarea><button id="addEnquiry">Add enquiry</button><div id="enqMsg" aria-live="polite"></div><div id="enquiryList"></div></section>
 <section id="tab-bookings" class="card hidden"><h2>Bookings</h2><div class="grid"><div><label>Customer name</label><input id="bookName"></div><div><label>Phone</label><input id="bookPhone" type="tel"></div><div><label>Check-in</label><input id="checkIn" type="date"></div><div><label>Check-out</label><input id="checkOut" type="date"></div><div><label>Guests</label><input id="bookGuests" type="number" min="1" value="2"></div><div><label>Total amount (INR)</label><input id="bookAmount" type="number" min="0" step="0.01"></div></div><button id="addBooking">Add booking</button><div id="bookMsg" aria-live="polite"></div><div id="bookingList"></div></section>
 <section id="tab-quotations" class="card hidden"><h2>Trip quotations</h2><div class="grid"><div><label>Customer name</label><input id="quoteName"></div><div><label>Destination</label><input id="destination"></div><div><label>Number of guests</label><input id="quoteGuests" type="number" min="1" value="2"></div><div><label>Number of days</label><input id="quoteDays" type="number" min="1" value="3"></div><div><label>Estimated amount (INR)</label><input id="quoteAmount" type="number" min="0" step="0.01"></div></div><label>Notes</label><textarea id="quoteNotes"></textarea><button id="addQuote">Save quotation</button><div id="quoteMsg" aria-live="polite"></div><div id="quotationList"></div></section>
-<section id="tab-profile" class="card hidden"><h2>Business profile</h2><div id="profileDetails"></div><p class="small">Profile editing can be added in a later update. For now, contact support before changing ownership or account details.</p></section>
+
+<section id="tab-profile" class="card hidden">
+  <h2>Business Profile</h2>
+
+  <div class="grid">
+    <div>
+      <label>Business Name</label>
+      <input id="editBizName">
+    </div>
+    <div>
+      <label>Business Type</label>
+      <input id="editBizType">
+    </div>
+    <div>
+      <label>City</label>
+      <input id="editBizCity">
+    </div>
+    <div>
+      <label>Phone</label>
+      <input id="editBizPhone" type="tel">
+    </div>
+    <div>
+      <label>Business Email</label>
+      <input id="editBizEmail" type="email">
+    </div>
+    <div>
+      <label>Address</label>
+      <input id="editBizAddress">
+    </div>
+  </div>
+
+  <label>Business Description</label>
+  <textarea id="editBizDescription"></textarea>
+
+  <button type="button" id="saveProfile">Save Changes</button>
+  <div id="profileMsg" aria-live="polite"></div>
+</section>
+
 </div>
 <div class="footer">Himalayan AI • Early access build. AI replies, public customer enquiry forms, payments and automated messaging are not enabled yet.</div>
 </main>
