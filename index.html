@@ -1,110 +1,371 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Himalayan AI — Business Workspace</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--ink:#17251f;--muted:#64736b;--green:#176b4a;--pale:#eef6f1;--line:#dce7df;--white:#fff;--bg:#f6f8f6;--red:#a33b36}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{background:#123f30;color:white;padding:18px 16px}header .wrap,main{max-width:980px;margin:auto}header h1{margin:0;font-size:22px}header p{margin:5px 0 0;color:#d6e8dd;font-size:13px}.wrap{padding-left:16px;padding-right:16px}main{padding:20px 16px 48px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px;box-shadow:0 3px 12px #183d2b0a}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}p.small,.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #cbd8cf;border-radius:9px;padding:11px;font:inherit;background:white;color:var(--ink)}textarea{min-height:82px;resize:vertical}button{border:0;border-radius:9px;padding:11px 15px;background:var(--green);color:white;font-weight:700;font:inherit;cursor:pointer;margin:10px 6px 0 0}button.secondary{background:#e9f1ec;color:#174b36}button.danger{background:#fff0ef;color:var(--red)}button:disabled{opacity:.55}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tabs button{margin:0;background:#e9f1ec;color:#174b36}.tabs button.active{background:var(--green);color:white}.hidden{display:none!important}.notice{padding:11px 13px;border-radius:9px;background:var(--pale);color:#174b36;margin:10px 0;font-size:13px}.error{background:#fff0ef;color:#8b2824}.item{border-top:1px solid var(--line);padding:12px 0}.item:first-child{border-top:0}.pill{display:inline-block;border-radius:20px;padding:3px 8px;background:#edf3ef;font-size:12px;color:#24553e}.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.stat{font-size:24px;font-weight:750}.footer{font-size:12px;color:var(--muted);text-align:center;margin-top:22px}@media(max-width:520px){main{padding-top:14px}.card{padding:15px}}
-</style></head>
+:root{--ink:#17251f;--muted:#64736b;--green:#176b4a;--pale:#eef6f1;--line:#dce7df;--bg:#f6f8f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+header{background:#123f30;color:white;padding:18px 16px}
+header .wrap,main{max-width:980px;margin:auto}
+header h1{margin:0;font-size:22px}
+header p{margin:5px 0 0;color:#d6e8dd;font-size:13px}
+.wrap{padding:0 16px}
+main{padding:20px 16px 48px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #183d2b0a}
+h2{font-size:19px;margin:0 0 12px}
+p.small,.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #cbd8cf;border-radius:9px;padding:11px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:82px}
+button{border:0;border-radius:9px;padding:11px 15px;background:var(--green);color:white;font:inherit;cursor:pointer;margin:10px 6px 0 0}
+button.secondary{background:#e9f1ec;color:#174b36}
+.hidden{display:none!important}
+.notice{padding:11px 13px;border-radius:9px;background:var(--pale);color:#174b36;margin:10px 0;font-size:13px}
+.error{background:#fff0ef;color:#8b2824}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.pill{display:inline-block;border-radius:20px;padding:3px 8px;background:#edf3ef;font-size:12px}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.stat{font-size:24px;font-weight:750}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.tabs button{margin:0;background:#e9f1ec;color:#174b36}
+.tabs button.active{background:var(--green);color:white}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+#hai-chat-button{position:fixed;right:18px;bottom:18px;background:#155eef;color:white;border-radius:30px;padding:14px 20px;z-index:9999}
+#hai-chat-box{display:none;position:fixed;right:12px;bottom:75px;width:min(340px,calc(100vw - 24px));height:420px;background:white;border:1px solid #ddd;border-radius:14px;z-index:9999;box-shadow:0 4px 20px #0003;overflow:hidden}
+#hai-chat-messages{height:320px;overflow-y:auto;padding:12px;font-size:14px;white-space:pre-wrap}
+#hai-chat-form{display:flex;padding:8px;gap:6px}
+#hai-chat-input{flex:1;min-width:0}
+@media(max-width:520px){main{padding-top:14px}.card{padding:15px}}
+</style>
+</head>
 <body>
-<header><div class="wrap"><h1>🏔️ Himalayan AI</h1><p>Your hotel, homestay & travel business workspace</p></div></header>
+<header><div class="wrap">
+<h1>🏔️ Himalayan AI</h1>
+<p>Your hotel, homestay & travel business workspace</p>
+</div></header>
+
 <main>
 <div id="setup" class="card">
 <h2>Connect your Supabase project</h2>
-<p class="small">Enter the Project API URL and publishable key you saved earlier. These are browser-safe project details. Never enter a secret or service-role key here.</p>
-<label for="projectUrl">Supabase Project URL</label><input id="projectUrl" placeholder="https://your-project.supabase.co" autocomplete="url">
-<label for="publicKey">Supabase publishable key</label><input id="publicKey" placeholder="sb_publishable_..." autocomplete="off">
-<button type="button" id="connectBtn">Connect</button><div id="setupMsg" aria-live="polite"></div>
+<p class="small">Enter your Supabase Project URL and publishable key. Never enter a secret or service-role key here.</p>
+<label>Supabase Project URL</label>
+<input id="projectUrl" placeholder="https://your-project.supabase.co">
+<label>Supabase publishable key</label>
+<input id="publicKey" placeholder="sb_publishable_..." autocomplete="off">
+<button type="button" id="connectBtn">Connect</button>
+<div id="setupMsg" aria-live="polite"></div>
 </div>
+
 <div id="auth" class="card hidden">
-<h2>Business owner account</h2><p class="small">Create your own login or sign in to your existing account.</p>
-<label>Email</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email">
-<label>Password</label><input id="password" type="password" placeholder="At least 6 characters" autocomplete="current-password">
-<button id="signupBtn">Create account</button><button class="secondary" id="loginBtn">Log in</button>
+<h2>Business owner account</h2>
+<p class="small">Create your login or sign in to your existing account.</p>
+<label>Email</label><input id="email" type="email" autocomplete="email">
+<label>Password</label><input id="password" type="password" autocomplete="current-password">
+<button type="button" id="signupBtn">Create account</button>
+<button type="button" class="secondary" id="loginBtn">Log in</button>
 <div id="authMsg" aria-live="polite"></div>
 </div>
-<div id="verify" class="card hidden"><h2>Check your email</h2><p>Supabase may send a confirmation link. Open it on this phone, then return to this website and log in.</p><button id="backLogin" class="secondary">Back to login</button></div>
-<div id="onboard" class="card hidden">
-<h2>Set up your business</h2><p class="small">This creates the business profile connected to your owner account.</p>
-<label>Business name</label><input id="bizName" placeholder="e.g. Himalayan View Homestay">
-<label>Business type</label><select id="bizType"><option value="Hotel">Hotel</option><option value="Homestay">Homestay</option><option value="Travel Agency">Travel Agency</option><option value="Tour Operator">Tour Operator</option><option value="Other">Other</option></select>
-<label>City</label><input id="bizCity" placeholder="Darjeeling / Siliguri">
-<div class="grid"><div><label>Phone</label><input id="bizPhone" type="tel" placeholder="Business phone"></div><div><label>Business email</label><input id="bizEmail" type="email" placeholder="Business email"></div></div>
-<label>Address</label><input id="bizAddress" placeholder="Business address">
-<label>Short description</label><textarea id="bizDescription" placeholder="Describe your hotel, homestay or travel services"></textarea>
-<button id="saveBiz">Save business profile</button><div id="onboardMsg" aria-live="polite"></div>
+
+<div id="verify" class="card hidden">
+<h2>Check your email</h2>
+<p>Open the confirmation link sent by Supabase, then return here and log in.</p>
+<button type="button" id="backLogin" class="secondary">Back to login</button>
 </div>
+
+<div id="onboard" class="card hidden">
+<h2>Set up your business</h2>
+<label>Business name</label><input id="bizName" placeholder="Himalayan View Homestay">
+<label>Business type</label>
+<select id="bizType">
+<option>Hotel</option><option>Homestay</option><option>Travel Agency</option><option>Tour Operator</option><option>Other</option>
+</select>
+<label>City</label><input id="bizCity" placeholder="Darjeeling / Siliguri">
+<div class="grid">
+<div><label>Phone</label><input id="bizPhone" type="tel"></div>
+<div><label>Business email</label><input id="bizEmail" type="email"></div>
+</div>
+<label>Address</label><input id="bizAddress">
+<label>Short description</label><textarea id="bizDescription"></textarea>
+<button type="button" id="saveBiz">Save business profile</button>
+<div id="onboardMsg"></div>
+</div>
+
 <div id="dashboard" class="hidden">
-<div class="card"><div class="toprow"><div><h2 id="businessTitle">Your business</h2><p id="businessSubtitle" class="small"></p></div><button class="secondary" id="logoutBtn">Log out</button></div><div class="tabs" id="tabs"><button class="active" data-tab="overview">Overview</button><button data-tab="enquiries">Enquiries</button><button data-tab="bookings">Bookings</button><button data-tab="quotations">Quotations</button><button data-tab="profile">Business profile</button></div></div>
-<section id="tab-overview" class="card"><h2>Dashboard overview</h2><div class="grid"><div><div class="muted">Enquiries</div><div class="stat" id="enquiryCount">0</div></div><div><div class="muted">Bookings</div><div class="stat" id="bookingCount">0</div></div><div><div class="muted">Quotations</div><div class="stat" id="quoteCount">0</div></div></div><div class="notice">Your workspace is connected to Supabase. Each signed-in owner can access only records permitted by your database security policies.</div></section>
-<section id="tab-enquiries" class="card hidden"><h2>Enquiries</h2><div class="grid"><div><label>Customer name</label><input id="enqName"></div><div><label>Phone</label><input id="enqPhone" type="tel"></div><div><label>Email</label><input id="enqEmail" type="email"></div><div><label>Travel date</label><input id="enqDate" type="date"></div></div><label>Enquiry message</label><textarea id="enqMessage" placeholder="What does the customer need?"></textarea><button id="addEnquiry">Add enquiry</button><div id="enqMsg" aria-live="polite"></div><div id="enquiryList"></div></section>
-<section id="tab-bookings" class="card hidden"><h2>Bookings</h2><div class="grid"><div><label>Customer name</label><input id="bookName"></div><div><label>Phone</label><input id="bookPhone" type="tel"></div><div><label>Check-in</label><input id="checkIn" type="date"></div><div><label>Check-out</label><input id="checkOut" type="date"></div><div><label>Guests</label><input id="bookGuests" type="number" min="1" value="2"></div><div><label>Total amount (INR)</label><input id="bookAmount" type="number" min="0" step="0.01"></div></div><button id="addBooking">Add booking</button><div id="bookMsg" aria-live="polite"></div><div id="bookingList"></div></section>
-<section id="tab-quotations" class="card hidden"><h2>Trip quotations</h2><div class="grid"><div><label>Customer name</label><input id="quoteName"></div><div><label>Destination</label><input id="destination"></div><div><label>Number of guests</label><input id="quoteGuests" type="number" min="1" value="2"></div><div><label>Number of days</label><input id="quoteDays" type="number" min="1" value="3"></div><div><label>Estimated amount (INR)</label><input id="quoteAmount" type="number" min="0" step="0.01"></div></div><label>Notes</label><textarea id="quoteNotes"></textarea><button id="addQuote">Save quotation</button><div id="quoteMsg" aria-live="polite"></div><div id="quotationList"></div></section>
+<div class="card">
+<div class="toprow">
+<div><h2 id="businessTitle">Your business</h2><p id="businessSubtitle" class="small"></p></div>
+<button type="button" class="secondary" id="logoutBtn">Log out</button>
+</div>
+<div class="tabs">
+<button type="button" class="active" data-tab="overview">Overview</button>
+<button type="button" data-tab="enquiries">Enquiries</button>
+<button type="button" data-tab="bookings">Bookings</button>
+<button type="button" data-tab="quotations">Quotations</button>
+<button type="button" data-tab="profile">Business profile</button>
+</div>
+</div>
 
-<section id="tab-profile" class="card hidden">
-  <h2>Business Profile</h2>
-
-  <div class="grid">
-    <div>
-      <label>Business Name</label>
-      <input id="editBizName">
-    </div>
-    <div>
-      <label>Business Type</label>
-      <input id="editBizType">
-    </div>
-    <div>
-      <label>City</label>
-      <input id="editBizCity">
-    </div>
-    <div>
-      <label>Phone</label>
-      <input id="editBizPhone" type="tel">
-    </div>
-    <div>
-      <label>Business Email</label>
-      <input id="editBizEmail" type="email">
-    </div>
-    <div>
-      <label>Address</label>
-      <input id="editBizAddress">
-    </div>
-  </div>
-
-  <label>Business Description</label>
-  <textarea id="editBizDescription"></textarea>
-
-  <button type="button" id="saveProfile">Save Changes</button>
-  <div id="profileMsg" aria-live="polite"></div>
+<section id="tab-overview" class="card">
+<h2>Dashboard overview</h2>
+<div class="grid">
+<div><div class="muted">Enquiries</div><div class="stat" id="enquiryCount">0</div></div>
+<div><div class="muted">Bookings</div><div class="stat" id="bookingCount">0</div></div>
+<div><div class="muted">Quotations</div><div class="stat" id="quoteCount">0</div></div>
+</div>
+<div class="notice">Your business workspace is connected to Supabase.</div>
 </section>
 
+<section id="tab-enquiries" class="card hidden">
+<h2>Enquiries</h2>
+<div class="grid">
+<div><label>Customer name</label><input id="enqName"></div>
+<div><label>Phone</label><input id="enqPhone" type="tel"></div>
+<div><label>Email</label><input id="enqEmail" type="email"></div>
+<div><label>Travel date</label><input id="enqDate" type="date"></div>
 </div>
-<div class="footer">Himalayan AI • Early access build. AI replies, public customer enquiry forms, payments and automated messaging are not enabled yet.</div>
+<label>Enquiry message</label><textarea id="enqMessage"></textarea>
+<button type="button" id="addEnquiry">Add enquiry</button>
+<div id="enqMsg"></div><div id="enquiryList"></div>
+</section>
+
+<section id="tab-bookings" class="card hidden">
+<h2>Bookings</h2>
+<div class="grid">
+<div><label>Customer name</label><input id="bookName"></div>
+<div><label>Phone</label><input id="bookPhone" type="tel"></div>
+<div><label>Check-in</label><input id="checkIn" type="date"></div>
+<div><label>Check-out</label><input id="checkOut" type="date"></div>
+<div><label>Guests</label><input id="bookGuests" type="number" min="1" value="2"></div>
+<div><label>Total amount (INR)</label><input id="bookAmount" type="number" min="0" step="0.01"></div>
+</div>
+<button type="button" id="addBooking">Add booking</button>
+<div id="bookMsg"></div><div id="bookingList"></div>
+</section>
+
+<section id="tab-quotations" class="card hidden">
+<h2>Trip quotations</h2>
+<div class="grid">
+<div><label>Customer name</label><input id="quoteName"></div>
+<div><label>Destination</label><input id="destination"></div>
+<div><label>Number of guests</label><input id="quoteGuests" type="number" min="1" value="2"></div>
+<div><label>Number of days</label><input id="quoteDays" type="number" min="1" value="3"></div>
+<div><label>Estimated amount (INR)</label><input id="quoteAmount" type="number" min="0" step="0.01"></div>
+</div>
+<label>Notes</label><textarea id="quoteNotes"></textarea>
+<button type="button" id="addQuote">Save quotation</button>
+<div id="quoteMsg"></div><div id="quotationList"></div>
+</section>
+
+<section id="tab-profile" class="card hidden">
+<h2>Business profile</h2>
+<div class="grid">
+<div><label>Business Name</label><input id="editBizName"></div>
+<div><label>Business Type</label><input id="editBizType"></div>
+<div><label>City</label><input id="editBizCity"></div>
+<div><label>Phone</label><input id="editBizPhone" type="tel"></div>
+<div><label>Business Email</label><input id="editBizEmail" type="email"></div>
+<div><label>Address</label><input id="editBizAddress"></div>
+</div>
+<label>Business Description</label><textarea id="editBizDescription"></textarea>
+<button type="button" id="saveProfile">Save Changes</button>
+<div id="profileMsg"></div>
+</section>
+</div>
+
+<div class="footer">Himalayan AI • Early access build.</div>
 </main>
+
 <script>
-const $=id=>document.getElementById(id);let sb=null,user=null,org=null;
-function msg(id,text,error=false){$(id).textContent=text;$(id).className=error?'notice error':'notice';}
-function show(id){['setup','auth','verify','onboard','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
-function getConfig(){return {url:localStorage.getItem('hai_url'),key:localStorage.getItem('hai_key')}}
-function connect(url,key){if(!window.supabase){msg('setupMsg','Could not load Supabase library. Check your internet connection and reload.',true);return false}try{sb=window.supabase.createClient(url,key);return true}catch(e){msg('setupMsg','Please check the URL and publishable key.',true);return false}}
-async function start(){const c=getConfig();if(!c.url||!c.key){show('setup');return}if(!connect(c.url,c.key))return;show('auth');const {data:{session}}=await sb.auth.getSession();if(session){user=session.user;await loadWorkspace()}}
-$('connectBtn').onclick=async()=>{const url=$('projectUrl').value.trim(),key=$('publicKey').value.trim();if(!url.startsWith('https://')||!url.includes('.supabase.co')||!key.startsWith('sb_publishable_')){msg('setupMsg','Check that you entered the Supabase Project URL and the sb_publishable_ key.',true);return}localStorage.setItem('hai_url',url);localStorage.setItem('hai_key',key);if(connect(url,key)){msg('setupMsg','Connection details saved.');show('auth')}};
-$('signupBtn').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<6){msg('authMsg','Enter a valid email and password with at least 6 characters.',true);return}const {data,error}=await sb.auth.signUp({email,password});if(error){msg('authMsg',error.message,true);return}if(data.session){user=data.user;await loadWorkspace()}else{show('verify')}};
-$('loginBtn').onclick=async()=>{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('authMsg',error.message,true);return}user=data.user;await loadWorkspace()};
+const $ = id => document.getElementById(id);
+let sb = null, user = null, org = null;
+
+function msg(id,text,error=false){
+  const el=$(id);
+  if(!el)return;
+  el.textContent=text;
+  el.className=error?'notice error':'notice';
+}
+function show(id){
+  ['setup','auth','verify','onboard','dashboard'].forEach(x=>{
+    $(x).classList.toggle('hidden',x!==id);
+  });
+}
+function getConfig(){
+  return {
+    url:localStorage.getItem('hai_url'),
+    key:localStorage.getItem('hai_key')
+  };
+}
+function connect(url,key){
+  if(!window.supabase){
+    msg('setupMsg','Supabase library did not load. Check your internet connection and reload.',true);
+    return false;
+  }
+  try{
+    sb=window.supabase.createClient(url,key);
+    return true;
+  }catch(e){
+    msg('setupMsg','Connection setup failed: '+e.message,true);
+    return false;
+  }
+}
+async function start(){
+  const c=getConfig();
+  if(!c.url||!c.key){show('setup');return;}
+  if(!connect(c.url,c.key)){show('setup');return;}
+  show('auth');
+  try{
+    const {data,error}=await sb.auth.getSession();
+    if(error)throw error;
+    if(data.session){
+      user=data.session.user;
+      await loadWorkspace();
+    }
+  }catch(e){
+    show('auth');
+    msg('authMsg','Could not check login: '+e.message,true);
+  }
+}
+
+$('connectBtn').onclick=()=>{
+  const url=$('projectUrl').value.trim().replace(/\/+$/,'');
+  const key=$('publicKey').value.trim();
+
+  if(!url.startsWith('https://')||!url.endsWith('.supabase.co')){
+    msg('setupMsg','Enter the base Project URL, for example https://abcdefgh.supabase.co. Do not add /rest/v1.',true);
+    return;
+  }
+  if(!key.startsWith('sb_publishable_')){
+    msg('setupMsg','Enter the publishable key beginning with sb_publishable_.',true);
+    return;
+  }
+  localStorage.setItem('hai_url',url);
+  localStorage.setItem('hai_key',key);
+
+  if(connect(url,key)){
+    msg('setupMsg','Project details saved. Opening login...');
+    show('auth');
+  }
+};
+
+$('signupBtn').onclick=async()=>{
+  const email=$('email').value.trim();
+  const password=$('password').value;
+  if(!email||password.length<6){
+    msg('authMsg','Enter a valid email and password with at least 6 characters.',true);
+    return;
+  }
+  try{
+    const {data,error}=await sb.auth.signUp({email,password});
+    if(error)throw error;
+    if(data.session){
+      user=data.user;
+      await loadWorkspace();
+    }else show('verify');
+  }catch(e){msg('authMsg',e.message,true);}
+};
+
+$('loginBtn').onclick=async()=>{
+  try{
+    const {data,error}=await sb.auth.signInWithPassword({
+      email:$('email').value.trim(),
+      password:$('password').value
+    });
+    if(error)throw error;
+    user=data.user;
+    await loadWorkspace();
+  }catch(e){msg('authMsg',e.message,true);}
+};
+
 $('backLogin').onclick=()=>show('auth');
-async function loadWorkspace(){const {data,error}=await sb.from('organizations').select('*').eq('owner_id',user.id).limit(1).maybeSingle();if(error){show('auth');msg('authMsg','Could not load business profile: '+error.message,true);return}if(!data){show('onboard');return}org=data;await refreshAll();show('dashboard')}
-$('saveBiz').onclick=async()=>{const name=$('bizName').value.trim();if(!name){msg('onboardMsg','Please enter your business name.',true);return}const row={owner_id:user.id,business_name:name,business_type:$('bizType').value,city:$('bizCity').value.trim(),phone:$('bizPhone').value.trim(),email:$('bizEmail').value.trim(),address:$('bizAddress').value.trim(),description:$('bizDescription').value.trim()};const {data,error}=await sb.from('organizations').insert(row).select().single();if(error){msg('onboardMsg','Could not save profile: '+error.message,true);return}org=data;await refreshAll();show('dashboard')};
-async function loadRows(table){const {data,error}=await sb.from(table).select('*').eq('organization_id',org.id).order('created_at',{ascending:false});if(error)throw error;return data||[]}
-function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderList(id,rows,fields){$(id).innerHTML=rows.length?rows.map(r=>`<div class="item"><strong>${escapeHtml(r[fields[0]])}</strong><div class="muted">${fields.slice(1).map(f=>escapeHtml(r[f])).filter(Boolean).join(' • ')}</div><span class="pill">${escapeHtml(r.status||'new')}</span></div>`).join(''):'<p class="muted">No records yet.</p>'}
-async function refreshAll(){try{const [enq,book,quotes]=await Promise.all([loadRows('enquiries'),loadRows('bookings'),loadRows('quotations')]);$('businessTitle').textContent=org.business_name;$('businessSubtitle').textContent=[org.business_type,org.city].filter(Boolean).join(' • ');$('enquiryCount').textContent=enq.length;$('bookingCount').textContent=book.length;$('quoteCount').textContent=quotes.length;renderList('enquiryList',enq,['customer_name','phone','travel_date','enquiry_message']);renderList('bookingList',book,['customer_name','phone','check_in','check_out','total_amount']);renderList('quotationList',quotes,['customer_name','destination','number_of_guests','number_of_days','estimated_amount']);$('editBizName').value=org.business_name||'';
-$('editBizType').value=org.business_type||'';
-$('editBizCity').value=org.city||'';
-$('editBizPhone').value=org.phone||'';
-$('editBizEmail').value=org.email||'';
-$('editBizAddress').value=org.address||'';
-$('editBizDescription').value=org.description||'';`}catch(e){msg('authMsg','Could not load dashboard data: '+e.message,true);show('auth')}}$('saveProfile').onclick=async()=>{
+
+async function loadWorkspace(){
+  try{
+    const {data,error}=await sb.from('organizations')
+      .select('*').eq('owner_id',user.id).limit(1).maybeSingle();
+    if(error)throw error;
+    if(!data){show('onboard');return;}
+    org=data;
+    await refreshAll();
+    show('dashboard');
+  }catch(e){
+    show('auth');
+    msg('authMsg','Could not load business profile: '+e.message,true);
+  }
+}
+
+$('saveBiz').onclick=async()=>{
+  const name=$('bizName').value.trim();
+  if(!name){msg('onboardMsg','Please enter your business name.',true);return;}
+  const row={
+    owner_id:user.id,
+    business_name:name,
+    business_type:$('bizType').value,
+    city:$('bizCity').value.trim(),
+    phone:$('bizPhone').value.trim(),
+    email:$('bizEmail').value.trim(),
+    address:$('bizAddress').value.trim(),
+    description:$('bizDescription').value.trim()
+  };
+  try{
+    const {data,error}=await sb.from('organizations').insert(row).select().single();
+    if(error)throw error;
+    org=data;
+    await refreshAll();
+    show('dashboard');
+  }catch(e){msg('onboardMsg','Could not save profile: '+e.message,true);}
+};
+
+async function loadRows(table){
+  const {data,error}=await sb.from(table).select('*')
+    .eq('organization_id',org.id).order('created_at',{ascending:false});
+  if(error)throw error;
+  return data||[];
+}
+
+function escapeHtml(v){
+  return String(v??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+function renderList(id,rows,fields){
+  $(id).innerHTML=rows.length?rows.map(r=>
+    `<div class="item"><strong>${escapeHtml(r[fields[0]])}</strong>
+    <div class="muted">${fields.slice(1).map(f=>escapeHtml(r[f])).filter(Boolean).join(' • ')}</div>
+    <span class="pill">${escapeHtml(r.status||'new')}</span></div>`
+  ).join(''):'<p class="muted">No records yet.</p>';
+}
+
+async function refreshAll(){
+  const [enq,book,quotes]=await Promise.all([
+    loadRows('enquiries'),loadRows('bookings'),loadRows('quotations')
+  ]);
+  $('businessTitle').textContent=org.business_name||'Your business';
+  $('businessSubtitle').textContent=[org.business_type,org.city].filter(Boolean).join(' • ');
+  $('enquiryCount').textContent=enq.length;
+  $('bookingCount').textContent=book.length;
+  $('quoteCount').textContent=quotes.length;
+
+  renderList('enquiryList',enq,['customer_name','phone','travel_date','enquiry_message']);
+  renderList('bookingList',book,['customer_name','phone','check_in','check_out','total_amount']);
+  renderList('quotationList',quotes,['customer_name','destination','number_of_guests','number_of_days','estimated_amount']);
+
+  $('editBizName').value=org.business_name||'';
+  $('editBizType').value=org.business_type||'';
+  $('editBizCity').value=org.city||'';
+  $('editBizPhone').value=org.phone||'';
+  $('editBizEmail').value=org.email||'';
+  $('editBizAddress').value=org.address||'';
+  $('editBizDescription').value=org.description||'';
+}
+
+$('saveProfile').onclick=async()=>{
   const updates={
     business_name:$('editBizName').value.trim(),
     business_type:$('editBizType').value.trim(),
@@ -114,63 +375,101 @@ $('editBizDescription').value=org.description||'';`}catch(e){msg('authMsg','Coul
     address:$('editBizAddress').value.trim(),
     description:$('editBizDescription').value.trim()
   };
-
   if(!updates.business_name){
-    msg('profileMsg','Business name is required.',true);
-    return;
+    msg('profileMsg','Business name is required.',true);return;
   }
-
-  const {data,error}=await sb
-    .from('organizations')
-    .update(updates)
-    .eq('id',org.id)
-    .eq('owner_id',user.id)
-    .select()
-    .single();
-
-  if(error){
-    msg('profileMsg','Update failed: '+error.message,true);
-    return;
-  }
-
-  org=data;
-  await refreshAll();
-  msg('profileMsg','Business profile updated successfully.');
+  try{
+    const {data,error}=await sb.from('organizations').update(updates)
+      .eq('id',org.id).eq('owner_id',user.id).select().single();
+    if(error)throw error;
+    org=data;
+    await refreshAll();
+    msg('profileMsg','Business profile updated successfully.');
+  }catch(e){msg('profileMsg','Update failed: '+e.message,true);}
 };
-$('addEnquiry').onclick=async()=>{const row={organization_id:org.id,customer_name:$('enqName').value.trim(),phone:$('enqPhone').value.trim(),email:$('enqEmail').value.trim(),travel_date:$('enqDate').value||null,enquiry_message:$('enqMessage').value.trim(),status:'new'};if(!row.customer_name){msg('enqMsg','Enter the customer name.',true);return}const {error}=await sb.from('enquiries').insert(row);if(error){msg('enqMsg',error.message,true);return}['enqName','enqPhone','enqEmail','enqDate','enqMessage'].forEach(x=>$(x).value='');msg('enqMsg','Enquiry saved.');await refreshAll()};
-$('addBooking').onclick=async()=>{const row={organization_id:org.id,customer_name:$('bookName').value.trim(),phone:$('bookPhone').value.trim(),check_in:$('checkIn').value||null,check_out:$('checkOut').value||null,guests:Number($('bookGuests').value)||1,total_amount:Number($('bookAmount').value)||0,status:'pending'};if(!row.customer_name){msg('bookMsg','Enter the customer name.',true);return}const {error}=await sb.from('bookings').insert(row);if(error){msg('bookMsg',error.message,true);return}msg('bookMsg','Booking saved.');await refreshAll()};
-$('addQuote').onclick=async()=>{const row={organization_id:org.id,customer_name:$('quoteName').value.trim(),destination:$('destination').value.trim(),number_of_guests:Number($('quoteGuests').value)||1,number_of_days:Number($('quoteDays').value)||1,estimated_amount:Number($('quoteAmount').value)||0,notes:$('quoteNotes').value.trim(),status:'draft'};if(!row.customer_name){msg('quoteMsg','Enter the customer name.',true);return}const {error}=await sb.from('quotations').insert(row);if(error){msg('quoteMsg',error.message,true);return}msg('quoteMsg','Quotation saved.');await refreshAll()};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['overview','enquiries','bookings','quotations','profile'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab))});
-$('logoutBtn').onclick=async()=>{await sb.auth.signOut();user=null;org=null;show('auth')};start();
-</script><style>
-#hai-chat-button {
-  position: fixed; right: 18px; bottom: 18px;
-  background: #155eef; color: white; border: 0;
-  border-radius: 30px; padding: 14px 20px;
-  font-size: 15px; z-index: 9999;
-}
-#hai-chat-box {
-  display: none; position: fixed; right: 12px; bottom: 75px;
-  width: min(340px, calc(100vw - 24px)); height: 420px;
-  background: white; border: 1px solid #ddd; border-radius: 14px;
-  z-index: 9999; box-shadow: 0 4px 20px #0003;
-  overflow: hidden; color: #222;
-}
-#hai-chat-messages {
-  height: 320px; overflow-y: auto; padding: 12px;
-  font-size: 14px; white-space: pre-wrap;
-}
-#hai-chat-form { display: flex; padding: 8px; gap: 6px; }
-#hai-chat-input { flex: 1; min-width: 0; padding: 10px; }
-#hai-chat-form button { padding: 10px; background: #155eef; color: white; border: 0; border-radius: 6px; }
-</style>
+
+$('addEnquiry').onclick=async()=>{
+  const row={
+    organization_id:org.id,
+    customer_name:$('enqName').value.trim(),
+    phone:$('enqPhone').value.trim(),
+    email:$('enqEmail').value.trim(),
+    travel_date:$('enqDate').value||null,
+    enquiry_message:$('enqMessage').value.trim(),
+    status:'new'
+  };
+  if(!row.customer_name){msg('enqMsg','Enter the customer name.',true);return;}
+  try{
+    const {error}=await sb.from('enquiries').insert(row);
+    if(error)throw error;
+    ['enqName','enqPhone','enqEmail','enqDate','enqMessage'].forEach(x=>$(x).value='');
+    msg('enqMsg','Enquiry saved.');
+    await refreshAll();
+  }catch(e){msg('enqMsg',e.message,true);}
+};
+
+$('addBooking').onclick=async()=>{
+  const row={
+    organization_id:org.id,
+    customer_name:$('bookName').value.trim(),
+    phone:$('bookPhone').value.trim(),
+    check_in:$('checkIn').value||null,
+    check_out:$('checkOut').value||null,
+    guests:Number($('bookGuests').value)||1,
+    total_amount:Number($('bookAmount').value)||0,
+    status:'pending'
+  };
+  if(!row.customer_name){msg('bookMsg','Enter the customer name.',true);return;}
+  try{
+    const {error}=await sb.from('bookings').insert(row);
+    if(error)throw error;
+    msg('bookMsg','Booking saved.');
+    await refreshAll();
+  }catch(e){msg('bookMsg',e.message,true);}
+};
+
+$('addQuote').onclick=async()=>{
+  const row={
+    organization_id:org.id,
+    customer_name:$('quoteName').value.trim(),
+    destination:$('destination').value.trim(),
+    number_of_guests:Number($('quoteGuests').value)||1,
+    number_of_days:Number($('quoteDays').value)||1,
+    estimated_amount:Number($('quoteAmount').value)||0,
+    notes:$('quoteNotes').value.trim(),
+    status:'draft'
+  };
+  if(!row.customer_name){msg('quoteMsg','Enter the customer name.',true);return;}
+  try{
+    const {error}=await sb.from('quotations').insert(row);
+    if(error)throw error;
+    msg('quoteMsg','Quotation saved.');
+    await refreshAll();
+  }catch(e){msg('quoteMsg',e.message,true);}
+};
+
+document.querySelectorAll('[data-tab]').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
+    ['overview','enquiries','bookings','quotations','profile'].forEach(t=>{
+      $('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab);
+    });
+  };
+});
+
+$('logoutBtn').onclick=async()=>{
+  try{await sb.auth.signOut();}catch(e){}
+  user=null;org=null;show('auth');
+};
+
+start();
+</script>
 
 <button id="hai-chat-button">💬 AI Assistant</button>
-
 <div id="hai-chat-box">
   <div style="background:#155eef;color:white;padding:14px;font-weight:bold">
     Himalayan AI Assistant
-    <button id="hai-chat-close" style="float:right">✕</button>
+    <button type="button" id="hai-chat-close" style="float:right">✕</button>
   </div>
   <div id="hai-chat-messages">Hello! I'm Himalayan AI. How can I help your business today?</div>
   <form id="hai-chat-form">
@@ -180,60 +479,40 @@ $('logoutBtn').onclick=async()=>{await sb.auth.signOut();user=null;org=null;show
 </div>
 
 <script>
-(function () {
-  const box = document.getElementById("hai-chat-box");
-  const messages = document.getElementById("hai-chat-messages");
-  const input = document.getElementById("hai-chat-input");
+(()=>{
+  const box=$('hai-chat-box');
+  const messages=$('hai-chat-messages');
+  const input=$('hai-chat-input');
 
-  document.getElementById("hai-chat-button").onclick = () => {
-    box.style.display = "block";
-  };
+  $('hai-chat-button').onclick=()=>box.style.display='block';
+  $('hai-chat-close').onclick=()=>box.style.display='none';
 
-  document.getElementById("hai-chat-close").onclick = () => {
-    box.style.display = "none";
-  };
-
-  document.getElementById("hai-chat-form").onsubmit = async (event) => {
+  $('hai-chat-form').onsubmit=async event=>{
     event.preventDefault();
-    const message = input.value.trim();
-    if (!message) return;
+    const message=input.value.trim();
+    if(!message)return;
+    messages.textContent+='\n\nYou: '+message;
+    input.value='';
+    messages.textContent+='\n\nHimalayan AI: Thinking...';
+    messages.scrollTop=messages.scrollHeight;
 
-    messages.textContent += "\n\nYou: " + message;
-    input.value = "";
-    messages.textContent += "\n\nHimalayan AI: Thinking...";
-    messages.scrollTop = messages.scrollHeight;
-
-    try {
-  const response = await fetch("/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ message })
-  });
-
-  const raw = await response.text();
-  let data;
-
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    data = { error: raw || "Server returned an invalid response." };
-  }
-
-  const result = data.reply || data.error || "No response received.";
-
-  messages.textContent = messages.textContent.replace(
-    "Himalayan AI: Thinking...",
-    "Himalayan AI: " + result
-  );
-
-} catch (error) {
-  messages.textContent = messages.textContent.replace(
-    "Himalayan AI: Thinking...",
-    "Himalayan AI: " + error.message
-  );
-}
-
-    messages.scrollTop = messages.scrollHeight;
+    try{
+      const response=await fetch('/api/chat',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message})
+      });
+      const raw=await response.text();
+      let data;
+      try{data=JSON.parse(raw);}catch{data={error:raw||'Invalid server response.'};}
+      const result=data.reply||data.error||'No response received.';
+      messages.textContent=messages.textContent.replace('Himalayan AI: Thinking...','Himalayan AI: '+result);
+    }catch(error){
+      messages.textContent=messages.textContent.replace('Himalayan AI: Thinking...','Himalayan AI: '+error.message);
+    }
+    messages.scrollTop=messages.scrollHeight;
   };
 })();
-</script></body></html>
+</script>
+</body>
+</html>
